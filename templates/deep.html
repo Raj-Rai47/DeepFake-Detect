@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepFake</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[url('{{ url_for('static', filename='img/main_img.jpeg') }}')] bg-no-repeat bg-cover">
+
+  <!-- Navbar -->
+  <div class="bg-transparent w-full h-24">
+    <div class="flex justify-between">
+      <div class="text-white font-bold font-sans cursor-pointer hover:text-purple-300 text-4xl mt-8 ml-20">DeepFake</div>
+
+      <div class="flex justify-between items-center w-[520px] mr-36 mt-5">
+        <p class="font-sans text-white font-semibold hover:text-purple-300 rounded-md p-1 text-xl"><a href="#">Home</a></p>
+        <p class="font-sans text-white font-semibold hover:text-purple-300 rounded-md p-1 text-xl"><a href="#">Detect</a></p>
+        <p class="font-sans text-white font-semibold hover:text-purple-300 rounded-md p-1 text-xl"><a href="#">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero section -->
+  <div class="mt-[5%] ml-24">
+    <div class="w-[40%]">
+      <p class="text-white font-sans font-bold text-6xl/18">Detect Deepfakes with AI Precision</p>
+    </div>
+    <div class="w-[45%] mt-4">
+      <p class="text-white font-sans font-semibold text-xl/8">Protect yourself from digital deception. Our advanced AI technology helps you identify manipulated images and videos with high accuracy.</p>
+    </div>
+    <div class="mt-5">
+      <button class="bg-teal-600 text-white hover:bg-teal-50 hover:text-teal-600 rounded-md font-bold cursor-pointer px-10 py-3 text-xl">Create Account</button>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="flex justify-between mt-[5%] w-[85%] mx-auto">
+    <div class="w-[30%] bg-teal-700 rounded-lg px-3 py-3">
+      <img src="{{ url_for('static', filename='img/verified.png') }}" alt="" class="ml-2">
+      <p class="text-white font-bold text-2xl ml-1 mt-2">Advanced Detection</p>
+      <p class="text-white font-light text-md/6 ml-1 mt-0.5">State-of-the-art AI algorithms to detect manipulated media with high accuracy.</p>
+    </div>
+
+    <div class="w-[30%] bg-teal-700 rounded-lg px-3 py-3">
+      <img src="{{ url_for('static', filename='img/upload.png') }}" alt="" class="ml-2">
+      <p class="text-white font-bold text-2xl ml-1 mt-2">Easy to Use</p>
+      <p class="text-white font-light text-md/6 ml-1 mt-0.5">Simply upload your media and get instant analysis results.</p>
+    </div>
+
+    <div class="w-[30%] bg-teal-700 rounded-lg px-3 py-3">
+      <img src="{{ url_for('static', filename='img/danger.png') }}" alt="" class="ml-2">
+      <p class="text-white font-bold text-2xl ml-1 mt-2">Stay Protected</p>
+      <p class="text-white font-light text-md/6 ml-1 mt-0.5">Guard against misinformation and digital manipulation.</p>
+    </div>
+  </div>
+
+  <!-- Upload section -->
+  <div class="mt-[40px] block w-[250px] mx-auto text-center">
+    <input type="file" id="imageInput" accept="image/*" class="hidden">
+    <label for="imageInput" id="uploadBtn" class="upload-btn flex bg-teal-600 text-white hover:bg-teal-50 hover:text-teal-600 cursor-pointer font-bold text-xl font-sans px-3 py-3 rounded-xl mx-auto">
+      <img src="{{ url_for('static', filename='img/upload.png') }}" alt="" class="mr-2">Upload Image
+    </label>
+
+    <!-- Image preview -->
+    <img id="preview" src="" alt="Image preview" class="mt-4 mx-auto max-w-[300px] rounded-md">
+
+    <p id="result" class="mt-5 text-lg font-bold text-white"></p>
+  </div>
+
+  <!-- JS -->
+  <script>
+    const fileInput = document.getElementById("imageInput");
+    const resultDiv = document.getElementById("result");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const previewImg = document.getElementById("preview");
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      // Preview the image
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+
+      uploadBtn.style.pointerEvents = "none"; // disable button
+      const formData = new FormData();
+      formData.append("file", file);
+
+      resultDiv.innerText = "⏳ Checking image...";
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+        resultDiv.innerText = "✅ Result: " + data.result;
+      } catch (err) {
+        console.error(err);
+        resultDiv.innerText = "⚠️ Error checking image";
+      } finally {
+        uploadBtn.style.pointerEvents = "auto"; // re-enable button
+      }
+    });
+  </script>
+</body>
+</html>
+<!-- http://127.0.0.1:5000/ -->
